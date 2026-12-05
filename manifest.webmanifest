@@ -1,0 +1,32 @@
+{
+  "name": "Val di Cecina Republic • Passaporto & Piazza VCR",
+  "short_name": "Valdicecina VCR",
+  "description": "Passaporto digitale, Radar & Mappa del territorio e Piazza della Repubblica per la Val di Cecina.",
+  "start_url": "./valdicecinarepublic.html.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F3EA",
+  "theme_color": "#B7242A",
+  "lang": "it",
+  "categories": [
+    "navigation",
+    "social",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23F7F3EA'/%3E%3Crect x='12' y='12' width='168' height='168' rx='28' fill='%23FFFFFF' stroke='%231E1B18' stroke-width='6'/%3E%3Cpolygon points='42,32 47,46 62,46 50,55 55,69 42,60 29,69 34,55 22,46 37,46' fill='%23B7242A'/%3E%3Cpath d='M36,118 Q96,102 156,118 L160,126 L32,126 Z' fill='%2324723D'/%3E%3Cg transform='translate(54,48) scale(0.85)'%3E%3Cpath d='M18,45 C12,43 7,37 9,31 C11,26 18,26 23,23 C28,16 36,11 45,9 L42,16 L51,8 L48,15 L58,7 L54,14 L65,8 L60,15 L72,11 L66,17 C79,17 91,22 96,33 C100,42 96,53 86,58 L75,64 L79,73 L71,73 L67,62 L55,62 L52,75 L45,75 L46,60 C38,58 31,53 26,48 L18,45 Z' fill='%235E462C'/%3E%3C/g%3E%3Crect x='12' y='146' width='168' height='34' rx='0' fill='%23B7242A'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23F7F3EA'/%3E%3Crect x='32' y='32' width='448' height='448' rx='64' fill='%23FFFFFF' stroke='%231E1B18' stroke-width='14'/%3E%3Cpolygon points='110,82 124,120 164,120 132,144 144,182 110,158 76,182 88,144 56,120 96,120' fill='%23B7242A'/%3E%3Cpath d='M88,312 Q256,268 424,312 L434,332 L78,332 Z' fill='%2324723D'/%3E%3Cg transform='translate(140,120) scale(2.3)'%3E%3Cpath d='M18,45 C12,43 7,37 9,31 C11,26 18,26 23,23 C28,16 36,11 45,9 L42,16 L51,8 L48,15 L58,7 L54,14 L65,8 L60,15 L72,11 L66,17 C79,17 91,22 96,33 C100,42 96,53 86,58 L75,64 L79,73 L71,73 L67,62 L55,62 L52,75 L45,75 L46,60 C38,58 31,53 26,48 L18,45 Z' fill='%235E462C'/%3E%3C/g%3E%3Crect x='32' y='386' width='448' height='94' fill='%23B7242A'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
+
