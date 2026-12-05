@@ -1,5 +1,5 @@
 /* Service Worker - Valdicecina Republic PWA */
-const CACHE_VERSION = 'vcr-pwa-v2.0.0';
+const CACHE_VERSION = 'vcr-pwa-v2.0.3';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -9,6 +9,7 @@ const APP_SHELL_ASSETS = [
   './manifest.webmanifest',
   './icons/icon-192.svg',
   './icons/icon-512.svg',
+  './icons/cinghiale.jpg',
   './js/config.js',
   './js/storage-cloud.js',
   './js/auth.js',
@@ -37,7 +38,7 @@ self.addEventListener('install', (event) => {
               await cache.put(assetUrl, response);
             }
           } catch (_) {
-            // Asset locale non raggiungibile in fase di pre-cache: verrà salvato a runtime
+            // Asset non raggiungibile in fase di installazione: verrà salvato a runtime
           }
         })
       );
@@ -85,7 +86,6 @@ self.addEventListener('fetch', (event) => {
   const urlObj = new URL(request.url);
   if (urlObj.protocol !== 'http:' && urlObj.protocol !== 'https:') return;
 
-  // 1. Navigazione HTML: Network-First per evitare loop stale, con fallback sicuro su ./index.html
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
@@ -110,7 +110,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Endpoint API / Auth / Realtime: mai servire risposte fittizie in cache che alterano lo stato live
   if (isApiOrRealtimeRequest(urlObj)) {
     event.respondWith(
       fetch(request).catch(() =>
@@ -123,7 +122,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. File locali dell'app (JS, SVG, Manifest): Stale-While-Revalidate per avvio istantaneo + aggiornamenti puliti
   if (isSameOriginAsset(urlObj)) {
     event.respondWith(
       caches.match(request).then((cachedRes) => {
@@ -143,7 +141,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 4. CDN stabili (Leaflet, Lucide, Supabase UMD, Google Fonts): Cache-First con aggiornamento silente
   if (isCacheableExternalAsset(urlObj)) {
     event.respondWith(
       caches.match(request).then((cachedRes) => {
@@ -163,7 +160,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 5. Tile cartografiche e altre risorse GET: Network-First con fallback su cache runtime
   event.respondWith(
     fetch(request)
       .then((networkRes) => {
