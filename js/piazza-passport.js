@@ -35,54 +35,10 @@ function notify(msg, type = 'info') {
 // ==========================================
 export function getOfficialFlagSVG(variant = 'full') {
     const customImg = localStorage.getItem(CUSTOM_FLAG_STORAGE_KEY);
-    if (customImg && variant !== 'boar-only') {
-        return `<img src="${escapeHTML(customImg)}" alt="Val di Cecina Republic Flag" class="w-full h-full object-cover block">`;
-    }
+    const imgSrc = (customImg && variant !== 'boar-only') ? customImg : './icons/icon-512.svg';
+    const fitClass = variant === 'mini' ? 'object-cover' : 'object-contain';
 
-    if (variant === 'mini') {
-        return `
-            <svg viewBox="0 0 120 80" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
-                <rect width="120" height="80" fill="#FFFFFF"/>
-                <polygon points="18,10 21,18 30,18 23,23 25,31 18,26 11,31 13,23 6,18 15,18" fill="#B7242A"/>
-                <path d="M22,58 Q60,48 98,58 L102,62 L18,62 Z" fill="#24723D"/>
-                <g transform="translate(32, 18) scale(0.55)">
-                    <path d="M18,45 C12,43 7,37 9,31 C11,26 18,26 23,23 C28,16 36,11 45,9 L42,16 L51,8 L48,15 L58,7 L54,14 L65,8 L60,15 L72,11 L66,17 C79,17 91,22 96,33 C100,42 96,53 86,58 L75,64 L79,73 L71,73 L67,62 L55,62 L52,75 L45,75 L46,60 C38,58 31,53 26,48 L18,45 Z" fill="#5E462C"/>
-                    <path d="M10,36 C6,32 6,26 9,24 C10,29 12,33 16,35 Z" fill="#FFFFFF"/>
-                    <path d="M96,35 C103,37 108,36 112,32 C110,39 104,42 96,40 Z" fill="#5E462C"/>
-                </g>
-                <rect y="66" width="120" height="14" fill="#B7242A"/>
-            </svg>
-        `;
-    }
-
-    return `
-        <svg viewBox="0 0 800 540" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
-            <rect width="800" height="540" fill="#FFFFFF"/>
-            <text x="400" y="54" text-anchor="middle" fill="#B7242A" font-family="'Oswald', Impact, sans-serif" font-weight="700" font-size="37" letter-spacing="1.2">
-                #BENVENUTINELFUTURO #BENTORNATIACASA
-            </text>
-            <polygon points="116,74 126,105 159,105 132,124 142,155 116,136 90,155 100,124 73,105 106,105" fill="#B7242A"/>
-            <path d="M142,340 C225,318 320,300 415,302 C505,304 590,318 656,338 L664,344 L138,344 Z" fill="#24723D"/>
-            <path d="M220,334 L245,331 L248,336 L218,337 Z M330,322 L365,320 L368,325 L328,326 Z M465,324 L500,326 L497,331 L462,329 Z M555,332 L585,335 L582,339 L552,337 Z" fill="#5E462C" opacity="0.65"/>
-            <g transform="translate(185, 102) scale(3.55)">
-                <path d="M97,34 C106,38 113,38 119,33 C116,42 108,45 97,41 Z" fill="#5E462C" stroke="#3E2D1B" stroke-width="0.8"/>
-                <path d="M16,44 C10,42 5,37 7,31 C9,26 16,26 21,23 C25,15 31,10 38,8 L35,15 L44,6 L41,14 L51,5 L47,13 L58,6 L53,13 L65,8 L59,14 L71,11 L65,16 C79,16 92,21 97,32 C102,42 97,53 86,58 L73,63 L77,72 L69,72 L65,61 L54,61 L51,74 L44,74 L45,59 C37,57 30,52 25,47 L16,44 Z" fill="#5E462C" stroke="#3E2D1B" stroke-width="0.9" stroke-linejoin="round"/>
-                <path d="M48,18 C59,16 71,19 83,23" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/>
-                <path d="M36,30 C39,37 38,46 33,52" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/>
-                <path d="M55,32 C58,39 58,47 54,53" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/>
-                <path d="M71,35 C67,41 66,48 68,54" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/>
-                <path d="M26,23 L34,17 L35,25 L27,28 Z" fill="#5E462C" stroke="#FFFFFF" stroke-width="1"/>
-                <path d="M9,35 C4,31 4,24 8,21 C9,27 12,31 16,33 Z" fill="#FFFFFF" stroke="#3E2D1B" stroke-width="0.8"/>
-                <path d="M13,38 C17,34 22,34 25,39 L13,41 Z" fill="#5E462C" stroke="#FFFFFF" stroke-width="0.8"/>
-                <ellipse cx="20.5" cy="27.5" rx="2.2" ry="1.5" fill="#FFFFFF"/>
-                <circle cx="20.2" cy="27.5" r="0.9" fill="#1E1B18"/>
-            </g>
-            <text x="400" y="418" text-anchor="middle" fill="#5E462C" font-family="'Oswald', Impact, sans-serif" font-weight="700" font-size="52" letter-spacing="2.5">
-                VAL DI CECINA REPUBLIC
-            </text>
-            <rect y="446" width="800" height="94" fill="#B7242A"/>
-        </svg>
-    `;
+    return `<img src="${escapeHTML(imgSrc)}" alt="Val di Cecina Republic Flag" class="w-full h-full ${fitClass} block">`;
 }
 
 export function mountOfficialFlags() {
@@ -287,7 +243,7 @@ export function handleAddComment(e, postId) {
 }
 
 // ==========================================
-// IL PASSAPORTO VCR, VISTI & QR REWARD
+// IL PASSAPORTO VCR, VISTI & QR REALE
 // ==========================================
 function getRankTitle(stampsCount) {
     if (stampsCount >= 6) return 'Senatore della Repubblica 👑';
@@ -465,7 +421,6 @@ export function stampCheckpoint(cpId) {
 }
 
 export function generateQRCodeSVG(payloadText) {
-    // Usa libreria QR reale se caricata via CDN
     if (typeof window.qrcode === 'function') {
         try {
             const qr = window.qrcode(0, 'M');
@@ -489,7 +444,6 @@ export function generateQRCodeSVG(payloadText) {
         }
     }
 
-    // Fallback SVG deterministico con finder patterns reali ISO-like se la CDN è offline
     let hash = 2166136261;
     for (let i = 0; i < payloadText.length; i++) {
         hash ^= payloadText.charCodeAt(i);
@@ -558,3 +512,4 @@ export function confirmRedeemReward() {
     }
     if (ppCallbacks.onCloseModal) ppCallbacks.onCloseModal('modal-qr');
 }
+
