@@ -35,7 +35,7 @@ function notify(msg, type = 'info') {
 // ==========================================
 export function getOfficialFlagSVG(variant = 'full') {
     const customImg = localStorage.getItem(CUSTOM_FLAG_STORAGE_KEY);
-    const imgSrc = (customImg && variant !== 'boar-only') ? customImg : './icons/icon-512.svg';
+    const imgSrc = (customImg && variant !== 'boar-only') ? customImg : './icons/cinghiale.jpg';
     const fitClass = variant === 'mini' ? 'object-cover' : 'object-contain';
 
     return `<img src="${escapeHTML(imgSrc)}" alt="Val di Cecina Republic Flag" class="w-full h-full ${fitClass} block">`;
