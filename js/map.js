@@ -21,6 +21,7 @@ let customPickedLatLng = null;
 let mapPickMarker = null;
 let pendingPickedLatLng = null;
 let trashGpsRequest = 0;
+let trashPhotos = [];
 
 let mapCallbacks = {
     onNotify: null,
@@ -253,14 +254,20 @@ export function renderMapMarkers() {
             const safeTime = escapeHTML(item.time);
 
             const marker = window.L.marker([Number(item.lat), Number(item.lng)], { icon: customIcon });
+            const confirmedBy = Array.isArray(item.confirmedBy) ? item.confirmedBy : [];
+            const activeAccountId = appState.activeAccountId || appState.loggedInAccountId || appState.user?.id;
+            const alreadyConfirmed = Boolean(activeAccountId && confirmedBy.includes(activeAccountId));
+            const confirmationCount = confirmedBy.length > 0
+                ? confirmedBy.length + (Number(item.baseVerifiedCount) || 0)
+                : (Number(item.verifiedCount) || 0);
 
             const popupActionBtn = item.isCheckpoint
                 ? `<button type="button" onclick="stampCheckpoint('${safeId}')" class="mt-2 w-full bg-[#24723D] text-white font-bold text-[11px] py-1.5 px-2 rounded-lg border border-[#1E1B18]">
                     ${userStamps.includes(item.id) ? '✓ Visto già timbrato' : '🛂 Timbra Visto nel Passaporto'}
                    </button>`
                 : `<div class="mt-2 flex items-center justify-between gap-1.5">
-                    <button type="button" onclick="confirmPin('${safeId}')" class="flex-1 bg-white hover:bg-[#ECE4D3] text-[#1E1B18] font-bold text-[10px] py-1 px-2 rounded border border-[#1E1B18]">
-                        👍 Conferma (${Number(item.verifiedCount) || 1})
+                    <button type="button" onclick="confirmPin('${safeId}')" ${alreadyConfirmed ? 'disabled' : ''} class="flex-1 ${alreadyConfirmed ? 'bg-macchia text-white cursor-not-allowed' : 'bg-white hover:bg-[#ECE4D3] text-[#1E1B18]'} font-bold text-[10px] py-1 px-2 rounded border border-[#1E1B18]">
+                        ${alreadyConfirmed ? '✓ Già confermata' : '👍 Conferma'} (${confirmationCount})
                     </button>
                     <button type="button" onclick="resolvePin('${safeId}')" class="bg-[#24723D] text-white font-bold text-[10px] py-1 px-2 rounded border border-[#1E1B18]">
                         ✓ Libero
@@ -371,6 +378,90 @@ export function toggleTrashReportFields(type) {
     if (submitButton) submitButton.textContent = isTrash ? 'Invia Segnalazione REA' : 'Pubblica sul Radar';
 }
 
+export async function handleTrashPhotos(event) {
+    const files = Array.from(event.target.files || []);
+    const preview = document.getElementById('trash-photo-preview');
+    const status = document.getElementById('trash-photo-status');
+    if (!files.length) return;
+
+    if (files.length > 3) {
+        notify('Puoi aggiungere massimo 3 fotografie.', 'alert');
+        event.target.value = '';
+        return;
+    }
+
+    trashPhotos = [];
+    if (preview) preview.innerHTML = '';
+    if (status) status.textContent = 'Preparazione delle fotografie in corso...';
+
+    for (const file of files) {
+        if (!file.type.startsWith('image/')) {
+            notify('Seleziona solo file immagine.', 'alert');
+            trashPhotos = [];
+            if (status) status.textContent = 'Selezione non valida.';
+            event.target.value = '';
+            return;
+        }
+        if (file.size > 12 * 1024 * 1024) {
+            notify('Una fotografia supera il limite di 12 MB.', 'alert');
+            trashPhotos = [];
+            if (status) status.textContent = 'Fotografia troppo grande.';
+            event.target.value = '';
+            return;
+        }
+    }
+
+    try {
+        for (const file of files) {
+            const dataUrl = await compressTrashPhoto(file);
+            trashPhotos.push(dataUrl);
+        }
+        if (preview) {
+            preview.innerHTML = trashPhotos.map((photo, index) => `
+                <div class="relative aspect-square rounded-lg overflow-hidden border-2 border-ink bg-white">
+                    <img src="${photo}" alt="Anteprima rifiuto ${index + 1}" class="w-full h-full object-cover">
+                </div>
+            `).join('');
+        }
+        if (status) status.textContent = `${trashPhotos.length} fotografia${trashPhotos.length === 1 ? '' : 'e'} pronta${trashPhotos.length === 1 ? '' : 'e'} per la segnalazione.`;
+        notify(`${trashPhotos.length} fotografia${trashPhotos.length === 1 ? '' : 'e'} aggiunta${trashPhotos.length === 1 ? '' : 'e'}.`, 'success');
+    } catch (_) {
+        trashPhotos = [];
+        if (preview) preview.innerHTML = '';
+        if (status) status.textContent = 'Impossibile elaborare le fotografie.';
+        notify('Una fotografia non è stata letta correttamente.', 'alert');
+    }
+
+    if (window.lucide) window.lucide.createIcons();
+}
+
+function compressTrashPhoto(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('read_failed'));
+        reader.onload = () => {
+            const image = new Image();
+            image.onerror = () => reject(new Error('decode_failed'));
+            image.onload = () => {
+                const maxSize = 1280;
+                const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(image.width * scale));
+                canvas.height = Math.max(1, Math.round(image.height * scale));
+                const context = canvas.getContext('2d');
+                if (!context) {
+                    reject(new Error('canvas_failed'));
+                    return;
+                }
+                context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL('image/jpeg', 0.78));
+            };
+            image.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
 export function useTrashGpsLocation() {
     if (!navigator.geolocation) {
         notify('GPS non disponibile su questo dispositivo.', 'alert');
@@ -413,6 +504,7 @@ export function useTrashGpsLocation() {
 if (typeof window !== 'undefined') {
     window.toggleTrashReportFields = toggleTrashReportFields;
     window.useTrashGpsLocation = useTrashGpsLocation;
+    window.handleTrashPhotos = handleTrashPhotos;
 }
 
 export function cancelNewPinModal() {
@@ -537,6 +629,10 @@ export function handleCreatePin(e) {
         notify('Seleziona la posizione precisa con il GPS o toccando la mappa.', 'alert');
         return;
     }
+    if (type === 'trash' && trashPhotos.length === 0) {
+        notify('Aggiungi almeno una fotografia della segnalazione.', 'alert');
+        return;
+    }
     if (zoneVal === 'custom' && !customPickedLatLng) {
         notify('Seleziona prima un punto sulla mappa oppure scegli un luogo.', 'alert');
         return;
@@ -574,11 +670,19 @@ export function handleCreatePin(e) {
         lng,
         author: `${appState.user.name} #${appState.user.matricola}`,
         time: 'Adesso',
-        verifiedCount: 1
+        verifiedCount: 1,
+        baseVerifiedCount: 1,
+        confirmedBy: [],
+        ...(type === 'trash' ? { photos: trashPhotos } : {})
     };
 
     appState.pins.unshift(newPin);
     saveState();
+    trashPhotos = [];
+    const photoPreview = document.getElementById('trash-photo-preview');
+    const photoStatus = document.getElementById('trash-photo-status');
+    if (photoPreview) photoPreview.innerHTML = '';
+    if (photoStatus) photoStatus.textContent = 'Aggiungi fino a 3 immagini dell’abbandono e dell’area circostante.';
     trashGpsRequest++;
     customPickedLatLng = null;
     document.getElementById('form-new-pin').reset();
@@ -618,12 +722,30 @@ export function handleCreatePin(e) {
 
 export function confirmPin(id) {
     const pin = appState.pins.find((p) => p.id === id);
-    if (pin) {
-        pin.verifiedCount = (Number(pin.verifiedCount) || 1) + 1;
-        saveState();
-        renderMapMarkers();
-        notify('Segnalazione confermata ai compaesani!', 'success');
+    if (!pin) return;
+
+    const accountId = appState.activeAccountId || appState.loggedInAccountId || appState.user?.id;
+    if (!accountId) {
+        notify('Accedi per confermare una segnalazione.', 'alert');
+        return;
     }
+
+    if (!Array.isArray(pin.confirmedBy)) pin.confirmedBy = [];
+    if (pin.confirmedBy.includes(accountId)) {
+        notify('Hai già confermato questa segnalazione.', 'info');
+        return;
+    }
+
+    if (typeof pin.baseVerifiedCount !== 'number') {
+        pin.baseVerifiedCount = Number(pin.verifiedCount) || 0;
+        pin.confirmedBy = [];
+    }
+
+    pin.confirmedBy.push(accountId);
+    pin.verifiedCount = pin.baseVerifiedCount + pin.confirmedBy.length;
+    saveState();
+    renderMapMarkers();
+    notify('Segnalazione confermata ai compaesani!', 'success');
 }
 
 export function resolvePin(id) {
