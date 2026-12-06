@@ -29,6 +29,18 @@ export const defaultState = {
             verified: true,
             stamps: ['cp-magona', 'cp-cecina'],
             redeemedRewards: []
+        },
+        {
+            id: 'acc-cittadino-demo',
+            name: 'Cittadino_Demo',
+            email: 'cittadino.demo@valdicecinarepublic.it',
+            password: 'cittadino2026',
+            matricola: '0002',
+            home: 'Val di Cecina',
+            role: 'citizen',
+            verified: true,
+            stamps: ['cp-cecina'],
+            redeemedRewards: []
         }
     ],
     user: {
@@ -242,6 +254,12 @@ export function loadState() {
 
         if (!Array.isArray(parsed.accounts) || parsed.accounts.length === 0) {
             parsed.accounts = JSON.parse(JSON.stringify(defaultState.accounts));
+        }
+        if (!parsed.accounts.some((account) => account.id === 'acc-cittadino-demo')) {
+            const demoCitizen = JSON.parse(JSON.stringify(
+                defaultState.accounts.find((account) => account.id === 'acc-cittadino-demo')
+            ));
+            if (demoCitizen) parsed.accounts.push(demoCitizen);
         }
         if (!parsed.user || typeof parsed.user !== 'object') {
             parsed.user = JSON.parse(JSON.stringify(defaultState.user));
