@@ -1,5 +1,5 @@
 /* Service Worker - Valdicecina Republic PWA */
-const CACHE_VERSION = 'vcr-pwa-v2.0.26';
+const CACHE_VERSION = 'vcr-pwa-v2.0.27';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -7,8 +7,10 @@ const APP_SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icons/icon-192.svg',
-  './icons/icon-512.svg',
+  './favicon.ico',
+  './icons/apple-touch-icon.png',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
   './icons/cinghiale.jpg',
   './js/config.js',
   './js/storage-cloud.js',
