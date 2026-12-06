@@ -1,5 +1,5 @@
 /* Service Worker - Valdicecina Republic PWA */
-const CACHE_VERSION = 'vcr-pwa-v2.0.4';
+const CACHE_VERSION = 'vcr-pwa-v2.0.26';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 

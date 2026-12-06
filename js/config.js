@@ -6,6 +6,7 @@ export const STORAGE_KEY = 'vcr_republic_state_v7';
 export const ACCOUNTS_BACKUP_KEY = 'vcr_republic_accounts_registry_v1';
 export const CUSTOM_FLAG_STORAGE_KEY = 'vcr_custom_flag_dataurl';
 export const SUPERADMIN_PIN = '1970';
+export const REA_REPORT_EMAIL = 'numeroverde@reaspa.it';
 
 export const VCR_CLOUD_CONFIG = {
     supabaseUrl: '',      // Es. 'https://TUO-PROGETTO.supabase.co'

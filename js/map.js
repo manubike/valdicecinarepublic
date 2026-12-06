@@ -5,6 +5,7 @@
 import {
     VALLEY_BOUNDS,
     DEFAULT_CHECKPOINTS,
+    REA_REPORT_EMAIL,
     escapeHTML,
     sanitizeText,
     isValidCoordinates
@@ -17,6 +18,9 @@ let userGpsMarker = null;
 let currentMapFilter = 'all';
 let isMapPickMode = false;
 let customPickedLatLng = null;
+let mapPickMarker = null;
+let pendingPickedLatLng = null;
+let trashGpsRequest = 0;
 
 let mapCallbacks = {
     onNotify: null,
@@ -106,20 +110,13 @@ export function initMap() {
         { position: 'topleft' }
     ).addTo(vcrMap);
 
-    window.L.control.zoom({ position: 'topright' }).addTo(vcrMap);
+    window.L.control.zoom({ position: 'topleft' }).addTo(vcrMap);
 
     markersLayer = window.L.layerGroup().addTo(vcrMap);
 
     vcrMap.on('click', (e) => {
         if (isMapPickMode) {
-            customPickedLatLng = e.latlng;
-            isMapPickMode = false;
-            const banner = document.getElementById('map-pick-banner');
-            if (banner) banner.classList.add('hidden');
-            const zoneEl = document.getElementById('pin-zone');
-            if (zoneEl) zoneEl.value = 'custom';
-            if (mapCallbacks.onOpenModal) mapCallbacks.onOpenModal('modal-new-pin');
-            notify('Punto acquisito! Completa la segnalazione.', 'info');
+            setPendingMapPick(e.latlng);
         }
     });
 
@@ -156,8 +153,8 @@ export function locateUser() {
                 })
             })
                 .addTo(vcrMap)
-                .bindPopup('<strong>Tu sei qui</strong><br><span class="text-xs">Posizione GPS rilevata</span>')
-                .openPopup();
+                .bindPopup('<strong>Tu sei qui</strong><br><span class="text-xs">Posizione GPS rilevata</span>');
+            if (!isMapPickMode) userGpsMarker.openPopup();
             vcrMap.setView([latitude, longitude], 14, { animate: true });
         },
         (err) => {
@@ -198,6 +195,8 @@ export function getPinVisuals(type) {
             return { emoji: '🔭', bg: '#6D28D9', label: 'BELVEDERE PANORAMICO', pulse: false };
         case 'dogana':
             return { emoji: '🛂', bg: '#24723D', label: 'DOGANA VISTO VCR', pulse: false };
+        case 'trash':
+            return { emoji: '🗑️', bg: '#475569', label: 'SPAZZATURA ABBANDONATA', pulse: false };
         default:
             return { emoji: '📍', bg: '#5E462C', label: 'SEGNALE VCR', pulse: false };
     }
@@ -300,53 +299,246 @@ export function filterMap(type) {
 }
 
 export function openNewPinModal() {
+    trashGpsRequest++;
     customPickedLatLng = null;
     const zoneEl = document.getElementById('pin-zone');
     if (zoneEl) zoneEl.value = '43.3065,10.5582';
+    const statusEl = document.getElementById('trash-location-status');
+    if (statusEl) statusEl.textContent = 'Seleziona il punto esatto con il GPS o sulla mappa.';
+    const genericStatus = document.getElementById('generic-location-status');
+    if (genericStatus) genericStatus.textContent = '';
+    toggleTrashReportFields(document.getElementById('pin-type')?.value || 'accident');
     if (mapCallbacks.onOpenModal) mapCallbacks.onOpenModal('modal-new-pin');
 }
 
 export function openNewSmokeModal() {
+    trashGpsRequest++;
     customPickedLatLng = null;
+    const genericStatus = document.getElementById('generic-location-status');
+    if (genericStatus) genericStatus.textContent = '';
+    const trashStatus = document.getElementById('trash-location-status');
+    if (trashStatus) trashStatus.textContent = 'Seleziona il punto esatto con il GPS o sulla mappa.';
     const typeEl = document.getElementById('pin-type');
     const zoneEl = document.getElementById('pin-zone');
     if (typeEl) typeEl.value = 'smoke';
     if (zoneEl) zoneEl.value = '43.3065,10.5582';
+    toggleTrashReportFields('smoke');
     if (mapCallbacks.onOpenModal) mapCallbacks.onOpenModal('modal-new-pin');
+}
+
+export function toggleTrashReportFields(type) {
+    const fields = document.getElementById('trash-report-fields');
+    const trashType = document.getElementById('trash-type');
+    const genericMapPickButton = document.getElementById('generic-map-pick-button');
+    const zoneContainer = document.getElementById('pin-zone-container');
+    const titleContainer = document.getElementById('pin-title-container');
+    const titleInput = document.getElementById('pin-title');
+    const descLabel = document.getElementById('pin-desc-label');
+    const descInput = document.getElementById('pin-desc');
+    const submitButton = document.querySelector('#form-new-pin button[type="submit"]');
+    if (!fields) return;
+
+    const isTrash = type === 'trash';
+    if (!isTrash) {
+        trashGpsRequest++;
+        const status = document.getElementById('trash-location-status');
+        if (status?.textContent === 'Rilevamento posizione in corso...') {
+            if (customPickedLatLng && document.getElementById('pin-zone')?.value === 'custom') {
+                updateTrashLocationStatus(customPickedLatLng.lat, customPickedLatLng.lng);
+            } else {
+                status.textContent = 'Seleziona il punto esatto con il GPS o sulla mappa.';
+            }
+        }
+    }
+    fields.classList.toggle('hidden', !isTrash);
+    if (trashType) trashType.required = isTrash;
+    if (genericMapPickButton) genericMapPickButton.classList.toggle('hidden', isTrash);
+    if (zoneContainer) zoneContainer.classList.toggle('hidden', isTrash);
+    if (titleContainer) titleContainer.classList.toggle('hidden', isTrash);
+    if (titleInput) {
+        titleInput.required = !isTrash;
+        titleInput.disabled = isTrash;
+    }
+    if (descLabel) descLabel.textContent = isTrash ? 'Descrizione dell’Abbandono' : 'Dettagli Utili per i Compaesani';
+    if (descInput) {
+        descInput.required = !isTrash;
+        if (isTrash) descInput.removeAttribute('minlength');
+        else descInput.setAttribute('minlength', '5');
+        descInput.placeholder = isTrash
+            ? 'Aggiungi dettagli utili (facoltativo)'
+            : 'Direzione di marcia, durata stimata, corsia interessata o condizioni...';
+    }
+    if (submitButton) submitButton.textContent = isTrash ? 'Invia Segnalazione REA' : 'Pubblica sul Radar';
+}
+
+export function useTrashGpsLocation() {
+    if (!navigator.geolocation) {
+        notify('GPS non disponibile su questo dispositivo.', 'alert');
+        return;
+    }
+
+    const statusEl = document.getElementById('trash-location-status');
+    const request = ++trashGpsRequest;
+    if (statusEl) statusEl.textContent = 'Rilevamento posizione in corso...';
+
+    navigator.geolocation.getCurrentPosition(
+        (pos) => {
+            if (request !== trashGpsRequest) return;
+            customPickedLatLng = {
+                lat: pos.coords.latitude,
+                lng: pos.coords.longitude
+            };
+            const zoneEl = document.getElementById('pin-zone');
+            if (zoneEl) zoneEl.value = 'custom';
+            updateTrashLocationStatus(pos.coords.latitude, pos.coords.longitude);
+            notify('Posizione GPS acquisita per la segnalazione REA.', 'success');
+        },
+        (err) => {
+            if (request !== trashGpsRequest) return;
+            if (customPickedLatLng && document.getElementById('pin-zone')?.value === 'custom') {
+                updateTrashLocationStatus(customPickedLatLng.lat, customPickedLatLng.lng);
+            } else if (statusEl) {
+                statusEl.textContent = 'Posizione GPS non acquisita.';
+            }
+            if (err?.code === 1) {
+                notify('Permesso GPS negato: abilita la posizione nelle impostazioni.', 'alert');
+            } else {
+                notify('Posizione GPS non rilevabile al momento.', 'alert');
+            }
+        },
+        { enableHighAccuracy: true, timeout: 9000, maximumAge: 15000 }
+    );
+}
+
+if (typeof window !== 'undefined') {
+    window.toggleTrashReportFields = toggleTrashReportFields;
+    window.useTrashGpsLocation = useTrashGpsLocation;
 }
 
 export function cancelNewPinModal() {
+    trashGpsRequest++;
     customPickedLatLng = null;
-    isMapPickMode = false;
-    const banner = document.getElementById('map-pick-banner');
-    if (banner) banner.classList.add('hidden');
+    stopMapPickMode();
     if (mapCallbacks.onCloseModal) mapCallbacks.onCloseModal('modal-new-pin');
+}
+
+function setPendingMapPick(latlng) {
+    pendingPickedLatLng = latlng;
+    if (!mapPickMarker) {
+        mapPickMarker = window.L.marker(latlng, {
+            draggable: true,
+            title: 'Punto selezionato: trascina per spostarlo',
+            icon: window.L.divIcon({
+                className: 'map-pick-marker',
+                html: '<span aria-hidden="true">📍</span>',
+                iconSize: [40, 48],
+                iconAnchor: [20, 44]
+            })
+        }).addTo(vcrMap);
+        mapPickMarker.on('dragend', () => setPendingMapPick(mapPickMarker.getLatLng()));
+    } else {
+        mapPickMarker.setLatLng(latlng);
+    }
+
+    const status = document.getElementById('map-pick-status');
+    if (status) status.textContent = `Punto: ${latlng.lat.toFixed(6)}, ${latlng.lng.toFixed(6)}. Tocca un altro punto o trascina il segnaposto.`;
+    const confirmButton = document.getElementById('btn-confirm-map-pick');
+    if (confirmButton) confirmButton.disabled = false;
+}
+
+function stopMapPickMode() {
+    isMapPickMode = false;
+    document.getElementById('vcr-map')?.classList.remove('map-pick-active');
+    document.getElementById('map-area')?.classList.remove('map-pick-mode');
+    document.getElementById('map-pick-banner')?.classList.add('hidden');
+    if (mapPickMarker && vcrMap) vcrMap.removeLayer(mapPickMarker);
+    mapPickMarker = null;
+    pendingPickedLatLng = null;
 }
 
 export function enableMapPickMode() {
+    if (!vcrMap) {
+        notify('Mappa non disponibile: impossibile selezionare un punto.', 'alert');
+        return;
+    }
+    trashGpsRequest++;
+    const status = document.getElementById('trash-location-status');
+    if (status?.textContent === 'Rilevamento posizione in corso...') {
+        if (customPickedLatLng && document.getElementById('pin-zone')?.value === 'custom') {
+            updateTrashLocationStatus(customPickedLatLng.lat, customPickedLatLng.lng);
+        } else {
+            status.textContent = 'Seleziona il punto esatto con il GPS o sulla mappa.';
+        }
+    }
     if (mapCallbacks.onCloseModal) mapCallbacks.onCloseModal('modal-new-pin');
     isMapPickMode = true;
+    document.getElementById('vcr-map')?.classList.add('map-pick-active');
+    document.getElementById('map-area')?.classList.add('map-pick-mode');
+    vcrMap.closePopup();
     const banner = document.getElementById('map-pick-banner');
     if (banner) banner.classList.remove('hidden');
-    notify('Tocca direttamente la mappa nel punto esatto!', 'info');
+    const pickStatus = document.getElementById('map-pick-status');
+    if (pickStatus) pickStatus.textContent = 'Sposta o ingrandisci la mappa, poi tocca il punto desiderato.';
+    const confirmButton = document.getElementById('btn-confirm-map-pick');
+    if (confirmButton) confirmButton.disabled = true;
+    if (customPickedLatLng && document.getElementById('pin-zone')?.value === 'custom') {
+        setPendingMapPick(customPickedLatLng);
+        vcrMap.panTo(customPickedLatLng, { animate: false });
+    }
+}
+
+export function updateTrashLocationStatus(lat, lng) {
+    const statusEl = document.getElementById('trash-location-status');
+    if (statusEl) statusEl.textContent = `Posizione acquisita: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+    const genericStatus = document.getElementById('generic-location-status');
+    if (genericStatus) genericStatus.textContent = `Ultimo punto sulla mappa: ${lat.toFixed(6)}, ${lng.toFixed(6)} (usato scegliendo “Punto selezionato”).`;
 }
 
 export function cancelMapPickMode() {
-    isMapPickMode = false;
-    const banner = document.getElementById('map-pick-banner');
-    if (banner) banner.classList.add('hidden');
+    stopMapPickMode();
     if (mapCallbacks.onOpenModal) mapCallbacks.onOpenModal('modal-new-pin');
+}
+
+export function confirmMapPickMode() {
+    if (!isMapPickMode || !pendingPickedLatLng) return;
+    customPickedLatLng = pendingPickedLatLng;
+    const zoneEl = document.getElementById('pin-zone');
+    if (zoneEl) zoneEl.value = 'custom';
+    updateTrashLocationStatus(customPickedLatLng.lat, customPickedLatLng.lng);
+    stopMapPickMode();
+    if (mapCallbacks.onOpenModal) mapCallbacks.onOpenModal('modal-new-pin');
+    notify('Punto selezionato! Completa la segnalazione.', 'info');
 }
 
 export function handleCreatePin(e) {
     e.preventDefault();
     const type = document.getElementById('pin-type').value;
     const zoneVal = document.getElementById('pin-zone').value;
-    const title = sanitizeText(document.getElementById('pin-title').value, 45);
     const desc = sanitizeText(document.getElementById('pin-desc').value, 160);
+    const trashAddress = type === 'trash'
+        ? sanitizeText(document.getElementById('trash-address')?.value, 120)
+        : '';
+    const trashType = type === 'trash'
+        ? sanitizeText(document.getElementById('trash-type')?.value, 60)
+        : '';
+    const title = type === 'trash'
+        ? `Rifiuti abbandonati – ${trashType} – ${trashAddress || 'riferimento non indicato'}`
+        : sanitizeText(document.getElementById('pin-title').value, 45);
 
-    if (title.length < 3 || desc.length < 5) {
+    if (type !== 'trash' && (title.length < 3 || desc.length < 5)) {
         notify('Inserisci un titolo e una descrizione validi.', 'alert');
+        return;
+    }
+    if (type === 'trash' && !trashType) {
+        notify('Seleziona la tipologia dei rifiuti.', 'alert');
+        return;
+    }
+    if (type === 'trash' && (zoneVal !== 'custom' || !customPickedLatLng)) {
+        notify('Seleziona la posizione precisa con il GPS o toccando la mappa.', 'alert');
+        return;
+    }
+    if (zoneVal === 'custom' && !customPickedLatLng) {
+        notify('Seleziona prima un punto sulla mappa oppure scegli un luogo.', 'alert');
         return;
     }
 
@@ -387,12 +579,41 @@ export function handleCreatePin(e) {
 
     appState.pins.unshift(newPin);
     saveState();
+    trashGpsRequest++;
     customPickedLatLng = null;
     document.getElementById('form-new-pin').reset();
     if (mapCallbacks.onCloseModal) mapCallbacks.onCloseModal('modal-new-pin');
     filterMap('all');
     if (vcrMap) vcrMap.setView([lat, lng], 14, { animate: true });
-    notify('Segnalazione pubblicata sul Radar VCR!', 'success');
+    notify(
+        type === 'trash'
+            ? 'Segnalazione REA preparata e pronta per l’invio!'
+            : 'Segnalazione pubblicata sul Radar VCR!',
+        'success'
+    );
+
+    if (type === 'trash') {
+        const subject = encodeURIComponent(title);
+        const latitude = lat.toFixed(6);
+        const longitude = lng.toFixed(6);
+        const osmUrl = `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=18/${latitude}/${longitude}`;
+        const mapsUrl = `https://www.google.com/maps?q=${latitude},${longitude}`;
+        const body = encodeURIComponent([
+            'Segnalazione dalla Val di Cecina Republic',
+            '',
+            `Titolo: ${title}`,
+            `Descrizione: ${desc || 'Non indicata'}`,
+            `Indirizzo o punto di riferimento: ${trashAddress || 'Non indicato'}`,
+            `Tipologia rifiuto: ${trashType}`,
+            `Segnalante: ${appState.user.name} #${appState.user.matricola}`,
+            `Coordinate: ${latitude}, ${longitude}`,
+            `OpenStreetMap: ${osmUrl}`,
+            `Google Maps: ${mapsUrl}`,
+            '',
+            'Fotografie: allegare una o più immagini dell’abbandono e dell’area circostante direttamente al messaggio email.'
+        ].join('\n'));
+        window.location.href = `mailto:${REA_REPORT_EMAIL}?subject=${subject}&body=${body}`;
+    }
 }
 
 export function confirmPin(id) {

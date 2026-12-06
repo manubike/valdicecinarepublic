@@ -37,6 +37,9 @@ import {
     cancelNewPinModal,
     enableMapPickMode,
     cancelMapPickMode,
+    confirmMapPickMode,
+    toggleTrashReportFields,
+    useTrashGpsLocation,
     handleCreatePin,
     confirmPin,
     resolvePin
@@ -130,6 +133,7 @@ export function openModal(id) {
         renderCheckpointsAdminPanel();
     }
     el.classList.remove('hidden');
+    if (id === 'modal-new-pin') document.documentElement.classList.add('pin-modal-open');
     if (id === 'modal-superadmin') {
         renderSuperAdminPanel();
     }
@@ -140,9 +144,14 @@ export function closeModal(id) {
     const el = document.getElementById(id);
     if (!el) return;
     el.classList.add('hidden');
+    if (id === 'modal-new-pin') document.documentElement.classList.remove('pin-modal-open');
 }
 
 export function switchTab(tab) {
+    if (getIsMapPickMode() && tab !== 'map') {
+        showToast('Conferma o annulla la scelta del punto prima di cambiare schermata.', 'info');
+        return;
+    }
     ['map', 'piazza', 'passport'].forEach((t) => {
         const view = document.getElementById('view-' + t);
         const nav = document.getElementById('nav-' + t);
@@ -328,6 +337,9 @@ Object.assign(window, {
     cancelNewPinModal,
     enableMapPickMode,
     cancelMapPickMode,
+    confirmMapPickMode,
+    toggleTrashReportFields,
+    useTrashGpsLocation,
     handleCreatePin,
     confirmPin,
     resolvePin,
@@ -375,7 +387,13 @@ window.addEventListener('appinstalled', () => {
 
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-        if (getIsMapPickMode()) cancelMapPickMode();
+        if (getIsMapPickMode()) {
+            cancelMapPickMode();
+            return;
+        }
+        if (!document.getElementById('modal-new-pin')?.classList.contains('hidden')) {
+            cancelNewPinModal();
+        }
         [
             'modal-new-pin',
             'modal-new-post',
@@ -389,6 +407,9 @@ document.addEventListener('keydown', (e) => {
 });
 
 document.addEventListener('gesturestart', (e) => e.preventDefault());
+document.getElementById('modal-new-pin')?.addEventListener('touchmove', (e) => {
+    if (e.target === e.currentTarget) e.preventDefault();
+}, { passive: false });
 document.addEventListener(
     'touchmove',
     (e) => {
