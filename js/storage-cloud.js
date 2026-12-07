@@ -21,7 +21,7 @@ export const defaultState = {
         {
             id: 'acc-1',
             name: 'MagonaBikeGarage',
-            email: 'presidente@valdicecinarepublic.it',
+            email: 'presidente@valdicecinarepublic.it',       // credenziali di prova presidente //
             password: 'magona2026',
             matricola: '0001',
             home: 'Bibbona / Bosco della Magona',
@@ -32,9 +32,9 @@ export const defaultState = {
         },
         {
             id: 'acc-cittadino-demo',
-            name: 'Cittadino_Demo',
-            email: 'cittadino.demo@valdicecinarepublic.it',
-            password: 'cittadino2026',
+            name: 'cittadino',                                // credenziali di prova cittadino //
+            email: 'cittadino@valdicecinarepublic.it',
+            password: 'test',
             matricola: '0002',
             home: 'Val di Cecina',
             role: 'citizen',

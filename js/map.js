@@ -154,7 +154,10 @@ export function locateUser() {
                 })
             })
                 .addTo(vcrMap)
-                .bindPopup('<strong>Tu sei qui</strong><br><span class="text-xs">Posizione GPS rilevata</span>');
+                .bindPopup(
+                    '<strong>Tu sei qui</strong><br><span class="text-xs">Posizione GPS rilevata</span>',
+                    { className: 'vcr-gps-popup', minWidth: 220, maxWidth: 220 }
+                );
             if (!isMapPickMode) userGpsMarker.openPopup();
             vcrMap.setView([latitude, longitude], 14, { animate: true });
         },
