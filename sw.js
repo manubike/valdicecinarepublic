@@ -1,11 +1,12 @@
 /* Service Worker - Valdicecina Republic PWA */
-const CACHE_VERSION = 'vcr-pwa-v2.0.29';
+const CACHE_VERSION = 'vcr-pwa-v2.0.30';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
+  './404.html',
   './manifest.webmanifest',
   './favicon.ico',
   './icons/apple-touch-icon-v3.png',

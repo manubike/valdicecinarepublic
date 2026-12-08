@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#B7242A">
+    <meta name="color-scheme" content="light">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="La pagina richiesta non fa parte del territorio digitale della Val di Cecina Republic.">
+    <title>404 • Fuori rotta | Val di Cecina Republic</title>
+    <base id="site-base" href="/">
+    <script>
+        document.getElementById('site-base').href =
+            window.location.hostname.endsWith('.github.io') ? '/valdicecinarepublic/' : '/';
+    </script>
+    <link rel="icon" href="./favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon-v3.png">
+    <style>
+        :root {
+            color-scheme: light;
+            --paper: #f7f3ea;
+            --paper-dark: #ece4d3;
+            --ink: #1e1b18;
+            --crimson: #b7242a;
+            --boar: #5e462c;
+            --macchia: #24723d;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100dvh;
+            margin: 0;
+            padding: max(1.25rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1.25rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+            display: grid;
+            place-items: center;
+            overflow-x: hidden;
+            background:
+                linear-gradient(135deg, rgba(183, 36, 42, 0.08) 25%, transparent 25%) 0 0 / 32px 32px,
+                var(--paper);
+            color: var(--ink);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        main {
+            width: min(100%, 34rem);
+            overflow: hidden;
+            border: 3px solid var(--ink);
+            border-radius: 1.25rem;
+            background: white;
+            box-shadow: 7px 7px 0 var(--ink);
+            text-align: center;
+        }
+
+        .flag {
+            height: 4rem;
+            display: grid;
+            grid-template-rows: repeat(3, 1fr);
+            border-bottom: 3px solid var(--ink);
+        }
+
+        .flag span:first-child {
+            background: var(--crimson);
+        }
+
+        .flag span:nth-child(2) {
+            background: white;
+        }
+
+        .flag span:last-child {
+            background: var(--macchia);
+        }
+
+        .content {
+            padding: clamp(1.5rem, 6vw, 3rem);
+        }
+
+        .stamp {
+            width: 6.5rem;
+            height: 6.5rem;
+            margin: 0 auto 1.25rem;
+            display: grid;
+            place-items: center;
+            border: 4px double var(--crimson);
+            border-radius: 50%;
+            color: var(--crimson);
+            font-size: 2rem;
+            font-weight: 900;
+            transform: rotate(-7deg);
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--boar);
+            font-size: clamp(2rem, 9vw, 4rem);
+            line-height: 0.95;
+            text-transform: uppercase;
+        }
+
+        .eyebrow {
+            margin: 0 0 0.65rem;
+            color: var(--crimson);
+            font-family: monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .message {
+            margin: 1.25rem auto 1.75rem;
+            max-width: 26rem;
+            color: #5c544b;
+            line-height: 1.6;
+        }
+
+        .home-link {
+            display: inline-flex;
+            min-height: 3rem;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.25rem;
+            border: 2px solid var(--ink);
+            border-radius: 0.75rem;
+            background: var(--crimson);
+            box-shadow: 4px 4px 0 var(--ink);
+            color: white;
+            font-weight: 800;
+            text-decoration: none;
+            transition: transform 120ms ease, box-shadow 120ms ease;
+        }
+
+        .home-link:hover {
+            background: #921a1f;
+        }
+
+        .home-link:focus-visible {
+            outline: 4px solid #f1b82d;
+            outline-offset: 4px;
+        }
+
+        .home-link:active {
+            box-shadow: 2px 2px 0 var(--ink);
+            transform: translate(2px, 2px);
+        }
+
+        .footer {
+            margin: 0;
+            padding: 0.75rem 1rem;
+            border-top: 2px solid var(--ink);
+            background: var(--paper-dark);
+            color: var(--boar);
+            font-family: monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="flag" aria-hidden="true"><span></span><span></span><span></span></div>
+        <section class="content" aria-labelledby="page-title">
+            <div class="stamp" aria-hidden="true">404</div>
+            <p class="eyebrow">Dogana Digitale VCR</p>
+            <h1 id="page-title">Fuori rotta</h1>
+            <p class="message">La pagina che cercavi non si trova nei confini della Repubblica. Il passaporto è valido: basta rientrare dalla porta principale.</p>
+            <a class="home-link" id="home-link" href="/">Torna alla Repubblica</a>
+        </section>
+        <p class="footer">Val di Cecina Republic • Il futuro parte da qui</p>
+    </main>
+    <script>
+        document.getElementById('home-link').href = document.getElementById('site-base').href;
+    </script>
+</body>
+</html>
