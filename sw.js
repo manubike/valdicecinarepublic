@@ -1,5 +1,5 @@
 /* Service Worker - Valdicecina Republic PWA */
-const CACHE_VERSION = 'vcr-pwa-v2.0.30';
+const CACHE_VERSION = 'vcr-pwa-v2.0.31';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -7,6 +7,7 @@ const APP_SHELL_ASSETS = [
   './',
   './index.html',
   './404.html',
+  './privacy.html',
   './manifest.webmanifest',
   './favicon.ico',
   './icons/apple-touch-icon-v3.png',
@@ -95,11 +96,13 @@ self.addEventListener('fetch', (event) => {
         .then((networkRes) => {
           if (networkRes && networkRes.ok) {
             const copy = networkRes.clone();
-            caches.open(STATIC_CACHE).then((cache) => cache.put('./index.html', copy)).catch(() => {});
+            caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
           }
           return networkRes;
         })
         .catch(async () => {
+          const cachedPage = await caches.match(request);
+          if (cachedPage) return cachedPage;
           const cachedIndex = await caches.match('./index.html');
           if (cachedIndex) return cachedIndex;
           const cachedRoot = await caches.match('./');

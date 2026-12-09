@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#B7242A">
+    <meta name="color-scheme" content="light">
+    <meta name="description" content="Informazioni su dati account, posizione GPS, fotografie, memoria locale e sincronizzazione cloud di Val di Cecina Republic.">
+    <title>Privacy & dati | Val di Cecina Republic</title>
+    <link rel="icon" href="./favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon-v3.png">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <style>
+        :root {
+            color-scheme: light;
+            --paper: #f7f3ea;
+            --paper-dark: #ece4d3;
+            --ink: #1e1b18;
+            --slate: #5c544b;
+            --crimson: #b7242a;
+            --crimson-dark: #921a1f;
+            --boar: #5e462c;
+            --macchia: #24723d;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100dvh;
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.55;
+        }
+
+        .page {
+            width: min(100%, 44rem);
+            min-height: 100dvh;
+            margin: 0 auto;
+            background: white;
+            border-inline: 2px solid var(--ink);
+            box-shadow: 0 0 24px rgba(30, 27, 24, 0.16);
+        }
+
+        header {
+            padding: max(1rem, env(safe-area-inset-top)) 1rem 1.25rem;
+            border-bottom: 3px solid var(--ink);
+            background:
+                linear-gradient(to bottom, var(--crimson) 0 33%, white 33% 66%, var(--macchia) 66% 100%);
+        }
+
+        header > div {
+            padding: 1rem;
+            border: 2px solid var(--ink);
+            border-radius: 1rem;
+            background: rgba(247, 243, 234, 0.96);
+            box-shadow: 4px 4px 0 var(--ink);
+        }
+
+        .eyebrow {
+            margin: 0 0 0.35rem;
+            color: var(--crimson);
+            font-family: monospace;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--boar);
+            font-size: clamp(1.8rem, 8vw, 2.8rem);
+            line-height: 1;
+            text-transform: uppercase;
+        }
+
+        header p:last-child {
+            margin: 0.65rem 0 0;
+            color: var(--slate);
+            font-size: 0.9rem;
+        }
+
+        main {
+            padding: 1.25rem;
+        }
+
+        section {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            border: 2px solid var(--ink);
+            border-radius: 0.9rem;
+            background: var(--paper);
+            box-shadow: 3px 3px 0 var(--ink);
+        }
+
+        h2 {
+            margin: 0 0 0.55rem;
+            color: var(--boar);
+            font-size: 1.05rem;
+            line-height: 1.25;
+            text-transform: uppercase;
+        }
+
+        p, ul {
+            margin: 0.45rem 0 0;
+            font-size: 0.9rem;
+        }
+
+        ul {
+            padding-left: 1.2rem;
+        }
+
+        li + li {
+            margin-top: 0.35rem;
+        }
+
+        .note {
+            border-left: 5px solid var(--crimson);
+            background: #fff7e7;
+        }
+
+        .controls {
+            background: white;
+        }
+
+        button, .home-link {
+            display: inline-flex;
+            min-height: 2.8rem;
+            align-items: center;
+            justify-content: center;
+            margin-top: 0.8rem;
+            padding: 0.7rem 1rem;
+            border: 2px solid var(--ink);
+            border-radius: 0.7rem;
+            box-shadow: 3px 3px 0 var(--ink);
+            font: inherit;
+            font-size: 0.85rem;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        button {
+            background: var(--crimson);
+            color: white;
+        }
+
+        button:hover {
+            background: var(--crimson-dark);
+        }
+
+        .home-link {
+            background: var(--macchia);
+            color: white;
+        }
+
+        button:focus-visible, .home-link:focus-visible, a:focus-visible {
+            outline: 4px solid #f1b82d;
+            outline-offset: 3px;
+        }
+
+        #clear-status {
+            min-height: 1.4rem;
+            color: var(--slate);
+            font-size: 0.8rem;
+        }
+
+        footer {
+            padding: 0.8rem 1rem max(0.9rem, env(safe-area-inset-bottom));
+            border-top: 2px solid var(--ink);
+            background: var(--paper-dark);
+            color: var(--boar);
+            font-family: monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .updated {
+            color: var(--slate);
+            font-size: 0.78rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <div>
+                <p class="eyebrow">Val di Cecina Republic • Trasparenza</p>
+                <h1>Privacy & gestione dati</h1>
+                <p>Questa pagina spiega in modo pratico quali dati usa l'app, dove possono essere conservati e come eliminarli dal dispositivo.</p>
+            </div>
+        </header>
+
+        <main>
+            <section>
+                <h2>1. Dati del profilo e accessi</h2>
+                <p>L'app usa username o email, matricola, comune o presidio, ruolo nella Repubblica, verifiche, timbri e privilegi riscattati per mostrare il passaporto e gestire le funzioni disponibili.</p>
+                <p>In modalità locale, anche i dati necessari agli accessi dell'app possono essere conservati nella memoria del browser. Non utilizzare una password già impiegata per servizi importanti.</p>
+            </section>
+
+            <section>
+                <h2>2. Contenuti pubblicati</h2>
+                <p>Segnalazioni sulla mappa, post in Piazza, commenti, partecipazioni, autore, matricola, descrizioni e coordinate inserite possono essere visibili agli altri utenti VCR.</p>
+                <p>Le segnalazioni di rifiuti possono contenere fotografie e una posizione precisa. Prima di pubblicare, evita targhe, volti, documenti, abitazioni o altri dettagli personali non necessari.</p>
+            </section>
+
+            <section>
+                <h2>3. Posizione GPS</h2>
+                <p>Il GPS viene richiesto solo quando scegli una funzione che usa la posizione, come centrare la mappa, creare una segnalazione, usare un checkpoint o impostare un presidio.</p>
+                <p>La posizione non viene richiesta in modo continuo in background. Puoi negare o revocare il permesso dalle impostazioni del dispositivo; in quel caso seleziona manualmente il punto sulla mappa.</p>
+            </section>
+
+            <section>
+                <h2>4. Memoria del browser e cloud</h2>
+                <p>Profilo, accesso attivo, anagrafica locale, contenuti, timbri, checkpoint, vessillo personalizzato e preferenze VCR vengono salvati nel <strong>localStorage</strong> del browser.</p>
+                <p>Uscire dall'account non cancella tutti i dati locali. Se l'istanza VCR è configurata con Supabase, una copia condivisa dello stato può essere sincronizzata con il database cloud; in quel caso la cancellazione dal solo dispositivo non rimuove le copie remote.</p>
+            </section>
+
+            <section>
+                <h2>5. Servizi esterni</h2>
+                <p>Per mappa, icone, caratteri e librerie il browser può contattare Google Fonts, jsDelivr, cdnjs, OpenStreetMap, CyclOSM, OpenTopoMap e Waymarked Trails. Come ogni richiesta web, questi collegamenti possono trasmettere indirizzo IP e dati tecnici necessari alla risposta.</p>
+                <p>L'app non include, nel codice attuale, sistemi di analisi pubblicitaria o cookie di profilazione propri. Supabase viene usato solo quando viene configurato dal gestore dell'istanza.</p>
+            </section>
+
+            <section class="note">
+                <h2>6. Dati da trattare con attenzione</h2>
+                <ul>
+                    <li>Una segnalazione pubblica può contenere posizione, foto e nome del cittadino.</li>
+                    <li>La segnalazione REA apre il programma email: le fotografie vanno allegate nel messaggio e sono trattate dal servizio email scelto.</li>
+                    <li>La cache offline conserva pagine e risorse tecniche, ma non costituisce uno spazio privato cifrato.</li>
+                    <li>La modalità di amministrazione e accesso deve essere usata esclusivamente dagli incaricati del progetto.</li>
+                </ul>
+            </section>
+
+            <section class="controls">
+                <h2>7. I tuoi controlli</h2>
+                <p>Puoi revocare GPS dalla configurazione del browser, disinstallare la PWA oppure cancellare lo stato VCR salvato su questo dispositivo. La cancellazione locale non elimina account o contenuti già sincronizzati sul cloud.</p>
+                <button type="button" id="clear-local-data">Cancella dati VCR dal dispositivo</button>
+                <p id="clear-status" role="status" aria-live="polite"></p>
+                <p class="updated">Per cancellare dati conservati nel cloud o esercitare diritti sui dati, contatta il gestore dell'istanza VCR da cui ricevi l'accesso.</p>
+            </section>
+
+            <a class="home-link" id="home-link" href="./index.html">Torna alla Val di Cecina Republic</a>
+            <p class="updated">Versione informativa aggiornata l'8 dicembre 2026.</p>
+        </main>
+
+        <footer>Val di Cecina Republic • Trasparenza digitale VCR</footer>
+    </div>
+
+    <script>
+        const clearButton = document.getElementById('clear-local-data');
+        const status = document.getElementById('clear-status');
+
+        clearButton.addEventListener('click', () => {
+            const confirmed = window.confirm(
+                'Vuoi eliminare profilo, accesso, segnalazioni e configurazioni VCR salvati in questo browser? I dati cloud non verranno rimossi.'
+            );
+            if (!confirmed) return;
+
+            try {
+                [
+                    'vcr_republic_state_v7',
+                    'vcr_republic_accounts_registry_v1',
+                    'vcr_custom_flag_dataurl'
+                ].forEach((key) => localStorage.removeItem(key));
+                Object.keys(localStorage)
+                    .filter((key) => /^sb-.+-auth-token$/.test(key))
+                    .forEach((key) => localStorage.removeItem(key));
+                status.textContent = 'Dati VCR locali cancellati. Potrai tornare all’applicazione e ricominciare da uno stato iniziale.';
+                clearButton.disabled = true;
+            } catch (_) {
+                status.textContent = 'Il browser non permette di accedere alla memoria locale. Usa le impostazioni dei dati del sito.';
+            }
+        });
+    </script>
+</body>
+</html>

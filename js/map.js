@@ -23,6 +23,20 @@ let pendingPickedLatLng = null;
 let trashGpsRequest = 0;
 let trashPhotos = [];
 
+function getIosStandaloneLocationError(defaultMessage) {
+    const isIos = /iPad|iPhone|iPod/.test(window.navigator.userAgent);
+    const isStandalone = window.navigator.standalone === true ||
+        window.matchMedia('(display-mode: standalone)').matches;
+
+    if (isIos && isStandalone) {
+        return 'Su iPhone apri Impostazioni > Privacy e sicurezza > Localizzazione: attiva i servizi, Safari Website/Valdicecina e posizione precisa.';
+    }
+    if (!window.isSecureContext) {
+        return 'La posizione richiede una connessione HTTPS.';
+    }
+    return defaultMessage;
+}
+
 let mapCallbacks = {
     onNotify: null,
     onOpenModal: null,
@@ -164,7 +178,9 @@ export function locateUser() {
         (err) => {
             if (btn) btn.disabled = false;
             if (err && err.code === 1) {
-                notify('Permesso GPS negato: abilita la posizione nelle impostazioni del browser.', 'alert');
+                notify(getIosStandaloneLocationError(
+                    'Permesso GPS negato.'
+                ), 'alert');
             } else if (err && err.code === 3) {
                 notify('Timeout segnale GPS: riprova all’aperto.', 'alert');
             } else {
@@ -314,9 +330,9 @@ export function openNewPinModal() {
     const zoneEl = document.getElementById('pin-zone');
     if (zoneEl) zoneEl.value = '43.3065,10.5582';
     const statusEl = document.getElementById('trash-location-status');
-    if (statusEl) statusEl.textContent = 'Seleziona il punto esatto con il GPS o sulla mappa.';
+    if (statusEl) setLocationStatus(statusEl, 'Posizione richiesta', 'Seleziona il punto esatto con il GPS o sulla mappa.');
     const genericStatus = document.getElementById('generic-location-status');
-    if (genericStatus) genericStatus.textContent = '';
+    if (genericStatus) setLocationStatus(genericStatus, 'Posizione richiesta', 'Scegli un punto sulla mappa.');
     toggleTrashReportFields(document.getElementById('pin-type')?.value || 'accident');
     if (mapCallbacks.onOpenModal) mapCallbacks.onOpenModal('modal-new-pin');
 }
@@ -325,9 +341,9 @@ export function openNewSmokeModal() {
     trashGpsRequest++;
     customPickedLatLng = null;
     const genericStatus = document.getElementById('generic-location-status');
-    if (genericStatus) genericStatus.textContent = '';
+    if (genericStatus) setLocationStatus(genericStatus, 'Posizione richiesta', 'Scegli un punto sulla mappa.');
     const trashStatus = document.getElementById('trash-location-status');
-    if (trashStatus) trashStatus.textContent = 'Seleziona il punto esatto con il GPS o sulla mappa.';
+    if (trashStatus) setLocationStatus(trashStatus, 'Posizione richiesta', 'Seleziona il punto esatto con il GPS o sulla mappa.');
     const typeEl = document.getElementById('pin-type');
     const zoneEl = document.getElementById('pin-zone');
     if (typeEl) typeEl.value = 'smoke';
@@ -352,11 +368,11 @@ export function toggleTrashReportFields(type) {
     if (!isTrash) {
         trashGpsRequest++;
         const status = document.getElementById('trash-location-status');
-        if (status?.textContent === 'Rilevamento posizione in corso...') {
+        if (status?.textContent.includes('Rilevamento in corso')) {
             if (customPickedLatLng && document.getElementById('pin-zone')?.value === 'custom') {
                 updateTrashLocationStatus(customPickedLatLng.lat, customPickedLatLng.lng);
             } else {
-                status.textContent = 'Seleziona il punto esatto con il GPS o sulla mappa.';
+                setLocationStatus(status, 'Posizione richiesta', 'Seleziona il punto esatto con il GPS o sulla mappa.');
             }
         }
     }
@@ -473,7 +489,7 @@ export function useTrashGpsLocation() {
 
     const statusEl = document.getElementById('trash-location-status');
     const request = ++trashGpsRequest;
-    if (statusEl) statusEl.textContent = 'Rilevamento posizione in corso...';
+    if (statusEl) setLocationStatus(statusEl, 'Posizione GPS', 'Rilevamento in corso...');
 
     navigator.geolocation.getCurrentPosition(
         (pos) => {
@@ -492,10 +508,16 @@ export function useTrashGpsLocation() {
             if (customPickedLatLng && document.getElementById('pin-zone')?.value === 'custom') {
                 updateTrashLocationStatus(customPickedLatLng.lat, customPickedLatLng.lng);
             } else if (statusEl) {
-                statusEl.textContent = 'Posizione GPS non acquisita.';
+                setLocationStatus(statusEl, 'Posizione non acquisita', 'Impossibile rilevare il punto GPS.');
             }
             if (err?.code === 1) {
-                notify('Permesso GPS negato: abilita la posizione nelle impostazioni.', 'alert');
+                notify(getIosStandaloneLocationError(
+                    'Permesso GPS negato: abilita la posizione nelle impostazioni.'
+                ), 'alert');
+            } else if (err?.code === 3) {
+                notify(getIosStandaloneLocationError(
+                    'Tempo scaduto: riprova all’aperto oppure seleziona il punto sulla mappa.'
+                ), 'alert');
             } else {
                 notify('Posizione GPS non rilevabile al momento.', 'alert');
             }
@@ -530,13 +552,21 @@ function setPendingMapPick(latlng) {
                 iconAnchor: [20, 44]
             })
         }).addTo(vcrMap);
+        mapPickMarker.on('drag', () => setPendingMapPick(mapPickMarker.getLatLng()));
         mapPickMarker.on('dragend', () => setPendingMapPick(mapPickMarker.getLatLng()));
     } else {
         mapPickMarker.setLatLng(latlng);
     }
 
+    const title = document.getElementById('map-pick-title');
+    if (title) title.textContent = '📍 Punto selezionato';
     const status = document.getElementById('map-pick-status');
-    if (status) status.textContent = `Punto: ${latlng.lat.toFixed(6)}, ${latlng.lng.toFixed(6)}. Tocca un altro punto o trascina il segnaposto.`;
+    if (status) status.textContent = 'Tocca un altro punto oppure trascina il segnaposto.';
+    const coordinates = document.getElementById('map-pick-coordinates');
+    if (coordinates) {
+        coordinates.textContent = `Lat ${latlng.lat.toFixed(6)} · Lng ${latlng.lng.toFixed(6)}`;
+        coordinates.hidden = false;
+    }
     const confirmButton = document.getElementById('btn-confirm-map-pick');
     if (confirmButton) confirmButton.disabled = false;
 }
@@ -546,6 +576,10 @@ function stopMapPickMode() {
     document.getElementById('vcr-map')?.classList.remove('map-pick-active');
     document.getElementById('map-area')?.classList.remove('map-pick-mode');
     document.getElementById('map-pick-banner')?.classList.add('hidden');
+    const title = document.getElementById('map-pick-title');
+    if (title) title.textContent = '📍 Scegli il punto sulla mappa';
+    const coordinates = document.getElementById('map-pick-coordinates');
+    if (coordinates) coordinates.hidden = true;
     if (mapPickMarker && vcrMap) vcrMap.removeLayer(mapPickMarker);
     mapPickMarker = null;
     pendingPickedLatLng = null;
@@ -558,11 +592,11 @@ export function enableMapPickMode() {
     }
     trashGpsRequest++;
     const status = document.getElementById('trash-location-status');
-    if (status?.textContent === 'Rilevamento posizione in corso...') {
+    if (status?.textContent.includes('Rilevamento in corso')) {
         if (customPickedLatLng && document.getElementById('pin-zone')?.value === 'custom') {
             updateTrashLocationStatus(customPickedLatLng.lat, customPickedLatLng.lng);
         } else {
-            status.textContent = 'Seleziona il punto esatto con il GPS o sulla mappa.';
+            setLocationStatus(status, 'Posizione richiesta', 'Seleziona il punto esatto con il GPS o sulla mappa.');
         }
     }
     if (mapCallbacks.onCloseModal) mapCallbacks.onCloseModal('modal-new-pin');
@@ -572,8 +606,15 @@ export function enableMapPickMode() {
     vcrMap.closePopup();
     const banner = document.getElementById('map-pick-banner');
     if (banner) banner.classList.remove('hidden');
+    const title = document.getElementById('map-pick-title');
+    if (title) title.textContent = '📍 Scegli il punto sulla mappa';
     const pickStatus = document.getElementById('map-pick-status');
     if (pickStatus) pickStatus.textContent = 'Sposta o ingrandisci la mappa, poi tocca il punto desiderato.';
+    const coordinates = document.getElementById('map-pick-coordinates');
+    if (coordinates) {
+        coordinates.textContent = '';
+        coordinates.hidden = true;
+    }
     const confirmButton = document.getElementById('btn-confirm-map-pick');
     if (confirmButton) confirmButton.disabled = true;
     if (customPickedLatLng && document.getElementById('pin-zone')?.value === 'custom') {
@@ -582,11 +623,45 @@ export function enableMapPickMode() {
     }
 }
 
+function setLocationStatus(statusEl, title, detail = '', coordinates = '') {
+    if (!statusEl) return;
+    statusEl.replaceChildren();
+
+    const titleEl = document.createElement('strong');
+    titleEl.className = 'location-status-title';
+    titleEl.textContent = title;
+    statusEl.appendChild(titleEl);
+
+    if (detail) {
+        const detailEl = document.createElement('span');
+        detailEl.className = 'location-status-detail';
+        detailEl.textContent = detail;
+        statusEl.appendChild(detailEl);
+    }
+
+    if (coordinates) {
+        const coordinatesEl = document.createElement('span');
+        coordinatesEl.className = 'location-status-coordinates';
+        coordinatesEl.textContent = coordinates;
+        statusEl.appendChild(coordinatesEl);
+    }
+}
+
 export function updateTrashLocationStatus(lat, lng) {
     const statusEl = document.getElementById('trash-location-status');
-    if (statusEl) statusEl.textContent = `Posizione acquisita: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+    if (statusEl) setLocationStatus(
+        statusEl,
+        'Posizione acquisita',
+        'Il punto è stato collegato alla segnalazione.',
+        `Lat ${lat.toFixed(6)} · Lng ${lng.toFixed(6)}`
+    );
     const genericStatus = document.getElementById('generic-location-status');
-    if (genericStatus) genericStatus.textContent = `Ultimo punto sulla mappa: ${lat.toFixed(6)}, ${lng.toFixed(6)} (usato scegliendo “Punto selezionato”).`;
+    if (genericStatus) setLocationStatus(
+        genericStatus,
+        'Punto selezionato',
+        'Usato per la segnalazione.',
+        `Lat ${lat.toFixed(6)} · Lng ${lng.toFixed(6)}`
+    );
 }
 
 export function cancelMapPickMode() {

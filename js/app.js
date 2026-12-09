@@ -212,7 +212,7 @@ function updatePwaInstallControls() {
     } else if (isIosSafari()) {
         if (headerBtn) headerBtn.classList.add('hidden');
         if (authBtn) authBtn.classList.remove('hidden');
-        if (statusText) statusText.textContent = 'Su iPhone/iPad: tocca Condividi (↑) e poi "Aggiungi a Home".';
+        if (statusText) statusText.textContent = 'Puoi aggiungere Valdicecina Republic alla schermata Home.';
     } else {
         if (headerBtn) headerBtn.classList.add('hidden');
         if (authBtn) authBtn.classList.add('hidden');
@@ -232,8 +232,15 @@ export async function triggerPwaInstall() {
         return;
     }
     if (isIosSafari()) {
-        showToast('Su Safari iOS: tocca "Condividi" (↑) e seleziona "Aggiungi alla schermata Home".', 'info');
+        toggleIosPwaGuide(true);
+        document.getElementById('ios-pwa-guide')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
+}
+
+export function toggleIosPwaGuide(show) {
+    const guide = document.getElementById('ios-pwa-guide');
+    if (!guide) return;
+    guide.classList.toggle('hidden', !show);
 }
 
 function registerServiceWorkerSafe() {
@@ -323,6 +330,7 @@ Object.assign(window, {
     closeModal,
     switchTab,
     triggerPwaInstall,
+    toggleIosPwaGuide,
     setAuthMode,
     handleLogin,
     handleEmailRegister,

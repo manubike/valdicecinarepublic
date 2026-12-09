@@ -294,6 +294,48 @@
             width: 310px;
             max-width: calc(100% - 24px);
         }
+        #map-pick-status {
+            color: #5C544B;
+            font-size: 10px;
+            line-height: 1.35;
+        }
+        #map-pick-coordinates {
+            display: block;
+            margin-top: 5px;
+            padding-top: 5px;
+            border-top: 1px solid rgba(30, 27, 24, 0.12);
+            color: #1E1B18;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 1.35;
+        }
+        #map-pick-coordinates[hidden] {
+            display: none;
+        }
+        .location-status-title {
+            display: block;
+            color: #8B1E2D;
+            font-size: 10px;
+            font-weight: 800;
+            line-height: 1.35;
+        }
+        .location-status-detail {
+            display: block;
+            margin-top: 2px;
+            color: #5C544B;
+            font-size: 10px;
+            line-height: 1.35;
+        }
+        .location-status-coordinates {
+            display: block;
+            margin-top: 4px;
+            color: #1E1B18;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 10px;
+            font-weight: 800;
+            line-height: 1.35;
+        }
 
         #vcr-map.map-pick-active { cursor: crosshair; }
         #vcr-map.map-pick-active .leaflet-marker-icon:not(.map-pick-marker),
@@ -393,6 +435,10 @@
                         <h2 class="font-flag font-bold text-2xl uppercase tracking-wide text-boar">Ingresso nella Repubblica</h2>
                         <p class="text-xs text-slate" id="auth-mode-subtitle">Inserisci Username o Email e Password rilasciati dal Consiglio VCR</p>
                     </div>
+                    <p class="text-center text-[10px] text-slate">
+                        Prima di entrare, consulta la
+                        <a href="./privacy.html" class="font-bold text-boar underline underline-offset-2">Privacy & gestione dati</a>.
+                    </p>
 
                     <div class="grid grid-cols-3 gap-1.5 bg-paperDark p-1 rounded-xl border-2 border-ink">
                         <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wide bg-boar text-white border border-ink shadow-hard-sm transition">
@@ -473,11 +519,26 @@
                     </form>
 
                     <!-- Nota Installazione PWA -->
-                    <div id="auth-pwa-install-box" class="pt-2 border-t border-ink/15 flex items-center justify-between gap-2 text-[11px] text-slate">
-                        <span id="auth-pwa-status-text" class="leading-tight">PWA pronta per l'uso offline e multi-dispositivo.</span>
-                        <button type="button" id="btn-pwa-install-auth" onclick="triggerPwaInstall()" class="hidden shrink-0 bg-white hover:bg-paperDark text-ink border border-ink rounded-lg px-2.5 py-1 font-mono text-[10px] font-bold shadow-hard-sm">
-                            + Installa App
-                        </button>
+                    <div id="auth-pwa-install-box" class="pt-2 border-t border-ink/15 space-y-2 text-[11px] text-slate">
+                        <div class="flex items-center justify-between gap-2">
+                            <span id="auth-pwa-status-text" class="leading-tight">PWA pronta per l'uso offline e multi-dispositivo.</span>
+                            <button type="button" id="btn-pwa-install-auth" onclick="triggerPwaInstall()" class="hidden shrink-0 bg-white hover:bg-paperDark text-ink border border-ink rounded-lg px-2.5 py-1 font-mono text-[10px] font-bold shadow-hard-sm">
+                                + Guida iPhone
+                            </button>
+                        </div>
+                        <div id="ios-pwa-guide" class="hidden bg-white border border-ink rounded-xl p-3 space-y-2" aria-live="polite">
+                            <p class="font-bold text-boar">Installa su iPhone o iPad</p>
+                            <ol class="list-decimal pl-4 space-y-1 leading-snug">
+                                <li>Apri questo sito con <strong>Safari</strong>.</li>
+                                <li>Tocca <strong>Condividi</strong> <span aria-label="icona condividi">↑</span> nella barra del browser.</li>
+                                <li>Scorri le opzioni e scegli <strong>Aggiungi alla schermata Home</strong>.</li>
+                                <li>Tocca <strong>Aggiungi</strong> nell'angolo in alto a destra.</li>
+                            </ol>
+                            <p class="text-[10px] border-t border-ink/15 pt-2 leading-snug">
+                                L'app sarà disponibile tra le app di iPhone, senza barra del browser.
+                            </p>
+                            <button type="button" onclick="toggleIosPwaGuide(false)" class="w-full bg-paperDark hover:bg-boar hover:text-white border border-ink rounded-lg py-1.5 font-bold">Chiudi guida</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -532,9 +593,10 @@
             <div id="map-area" class="relative flex-1 w-full min-h-0 overflow-hidden">
                 <div id="vcr-map" class="absolute inset-0"></div>
 
-                <div id="map-pick-banner" class="hidden absolute z-30 bg-paper text-ink border-2 border-ink rounded-xl px-3 py-2 shadow-hard text-xs">
-                    <p class="font-bold text-crimson">📍 Scegli il punto sulla mappa</p>
-                    <p id="map-pick-status" class="mt-1 leading-snug" aria-live="polite"></p>
+                <div id="map-pick-banner" class="hidden absolute z-30 bg-paper text-ink border-2 border-ink rounded-xl px-3 py-2.5 shadow-hard text-xs">
+                    <p id="map-pick-title" class="font-bold text-crimson leading-tight">📍 Scegli il punto sulla mappa</p>
+                    <p id="map-pick-status" class="mt-1" aria-live="polite"></p>
+                    <strong id="map-pick-coordinates" hidden aria-live="polite"></strong>
                     <div class="flex gap-2 mt-2">
                         <button type="button" onclick="cancelMapPickMode()" class="flex-1 bg-white border border-ink rounded-lg py-1.5 font-bold">Annulla</button>
                         <button type="button" id="btn-confirm-map-pick" onclick="confirmMapPickMode()" disabled class="flex-1 bg-crimson text-white border border-ink rounded-lg py-1.5 font-bold">Conferma punto</button>
@@ -694,6 +756,10 @@
 
             <div class="pt-4 pb-2 border-t border-ink/15 flex flex-wrap items-center justify-between gap-2 text-xs text-slate">
                 <div class="flex items-center gap-3 flex-wrap">
+                    <a href="./privacy.html" class="font-mono text-[11px] font-bold text-boar hover:text-crimson flex items-center gap-1 py-1">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                        <span>Privacy & dati</span>
+                    </a>
                     <button type="button" id="btn-superadmin-footer" onclick="openModal('modal-superadmin')" class="hidden font-mono text-[11px] font-bold text-boar hover:text-crimson flex items-center gap-1 py-1">
                         <i data-lucide="shield" class="w-3.5 h-3.5"></i>
                         <span>Console Supergestore</span>

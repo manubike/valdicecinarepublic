@@ -410,8 +410,15 @@ export function fillCheckpointFromUserGps() {
             document.getElementById('cp-lng').value = pos.coords.longitude.toFixed(4);
             notify('Coordinate GPS acquisite!', 'success');
         },
-        () => {
-            notify('Impossibile leggere il GPS: usa "Centro Mappa" o inserisci a mano.', 'alert');
+        (err) => {
+            const isIos = /iPad|iPhone|iPod/.test(window.navigator.userAgent);
+            const isStandalone = window.navigator.standalone === true ||
+                window.matchMedia('(display-mode: standalone)').matches;
+            if (err?.code === 1 && isIos && isStandalone) {
+                notify('Su iPhone controlla Impostazioni > Privacy e sicurezza > Localizzazione e abilita Safari/Valdicecina.', 'alert');
+            } else {
+                notify('Impossibile leggere il GPS: usa "Centro Mappa" o inserisci a mano.', 'alert');
+            }
         },
         { enableHighAccuracy: true, timeout: 8000 }
     );
